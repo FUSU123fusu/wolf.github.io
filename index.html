@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#667eea">
+    <meta name="description" content="狼人杀身份分配器 - 简单易用的狼人杀游戏工具">
+    <title>狼人杀身份分配器</title>
+    <link rel="manifest" href="manifest.json">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            touch-action: manipulation;
+        }
+
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            padding: 30px;
+            backdrop-filter: blur(10px);
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 28px;
+        }
+
+        .logo {
+            text-align: center;
+            font-size: 48px;
+            margin-bottom: 10px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #555;
+        }
+
+        input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 12px;
+            font-size: 18px;
+            transition: border-color 0.3s, box-shadow 0.3s;
+            background: #fff;
+        }
+
+        input:focus {
+            border-color: #667eea;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
+        }
+
+        button {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        button:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+        }
+
+        button:active:not(:disabled) {
+            transform: translateY(0);
+        }
+
+        button:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+
+        .result {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 12px;
+            border-left: 5px solid #667eea;
+            display: none;
+        }
+
+        .result.show {
+            display: block;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .result h2 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 22px;
+        }
+
+        .player {
+            padding: 15px;
+            margin: 10px 0;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            font-weight: bold;
+            font-size: 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: transform 0.2s;
+        }
+
+        .player:hover {
+            transform: translateX(5px);
+        }
+
+        .player-id {
+            background: #667eea;
+            color: white;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        .werewolf {
+            border-left: 5px solid #e74c3c;
+            color: #e74c3c;
+        }
+
+        .villager {
+            border-left: 5px solid #27ae60;
+            color: #27ae60;
+        }
+
+        .special {
+            border-left: 5px solid #3498db;
+            color: #3498db;
+        }
+
+        .error {
+            color: #e74c3c;
+            text-align: center;
+            margin: 15px 0;
+            font-weight: bold;
+            display: none;
+            padding: 15px;
+            background: #ffeaea;
+            border-radius: 8px;
+        }
+
+        .instructions {
+            background: #e3f2fd;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            font-size: 15px;
+        }
+
+        .instructions h3 {
+            margin-bottom: 12px;
+            color: #333;
+            font-size: 18px;
+        }
+
+        .instructions ul {
+            padding-left: 20px;
+        }
+
+        .instructions li {
+            margin-bottom: 8px;
+            line-height: 1.5;
+        }
+
+        .share-section {
+            text-align: center;
+            margin-top: 25px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+        }
+
+        .share-btn {
+            background: #27ae60;
+            font-size: 18px;
+            padding: 15px;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            color: #777;
+            font-size: 14px;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                margin: 10px;
+                padding: 20px;
+            }
+            
+            h1 {
+                font-size: 24px;
+            }
+            
+            .player {
+                font-size: 16px;
+                padding: 12px;
+            }
+        }
+
+        @media (max-width: 400px) {
+            .container {
+                padding: 15px;
+            }
+            
+            h1 {
+                font-size: 22px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="logo">🐺</div>
+        <h1>狼人杀身份分配器</h1>
+        
+        <div class="instructions">
+            <h3>使用说明：</h3>
+            <ul>
+                <li>输入玩家数量（6-15人）</li>
+                <li>点击"分配身份"按钮</li>
+                <li>查看每位玩家的身份</li>
+                <li>将身份分别告诉对应的玩家</li>
+            </ul>
+        </div>
+        
+        <div class="input-group">
+            <label for="playerCount">玩家数量 (6-15):</label>
+            <input type="number" id="playerCount" min="6" max="15" placeholder="请输入玩家数量">
+        </div>
+        
+        <button id="assignBtn">分配身份</button>
+        
+        <div id="error" class="error"></div>
+        
+        <div id="result" class="result">
+            <h2>身份分配结果：</h2>
+            <div id="playersList"></div>
+            <p style="margin-top: 20px; font-weight: bold; color: #667eea; text-align: center;">
+                请将身份分别告诉对应的玩家，游戏即将开始！
+            </p>
+        </div>
+        
+        <div class="share-section">
+            <button id="shareBtn" class="share-btn" style="display: none;">分享给朋友</button>
+        </div>
+        
+        <div class="footer">
+            简单易用的狼人杀游戏工具
+        </div>
+    </div>
+
+    <script>
+        // 角色配置
+        const roleConfigs = {
+            6: { werewolf: 2, villager: 3, seer: 1, witch: 0, hunter: 0, guard: 0 },
+            7: { werewolf: 2, villager: 4, seer: 1, witch: 0, hunter: 0, guard: 0 },
+            8: { werewolf: 3, villager: 4, seer: 1, witch: 0, hunter: 0, guard: 0 },
+            9: { werewolf: 3, villager: 4, seer: 1, witch: 1, hunter: 0, guard: 0 },
+            10: { werewolf: 3, villager: 5, seer: 1, witch: 1, hunter: 0, guard: 0 },
+            11: { werewolf: 4, villager: 5, seer: 1, witch: 1, hunter: 0, guard: 0 },
+            12: { werewolf: 4, villager: 5, seer: 1, witch: 1, hunter: 1, guard: 0 },
+            13: { werewolf: 4, villager: 6, seer: 1, witch: 1, hunter: 1, guard: 0 },
+            14: { werewolf: 5, villager: 6, seer: 1, witch: 1, hunter: 1, guard: 0 },
+            15: { werewolf: 5, villager: 6, seer: 1, witch: 1, hunter: 1, guard: 1 }
+        };
+
+        // 角色名称和颜色
+        const roleInfo = {
+            werewolf: { name: "狼人", class: "werewolf" },
+            villager: { name: "村民", class: "villager" },
+            seer: { name: "预言家", class: "special" },
+            witch: { name: "女巫", class: "special" },
+            hunter: { name: "猎人", class: "special" },
+            guard: { name: "守卫", class: "special" }
+        };
+
+        // DOM元素
+        const playerCountInput = document.getElementById('playerCount');
+        const assignBtn = document.getElementById('assignBtn');
+        const shareBtn = document.getElementById('shareBtn');
+        const errorDiv = document.getElementById('error');
+        const resultDiv = document.getElementById('result');
+        const playersList = document.getElementById('playersList');
+
+        // 分配角色函数
+        function assignRoles() {
+            // 隐藏之前的结果和错误信息
+            errorDiv.style.display = 'none';
+            resultDiv.classList.remove('show');
+            
+            // 获取玩家数量
+            const playerCount = parseInt(playerCountInput.value);
+            
+            // 验证输入
+            if (isNaN(playerCount)) {
+                showError("请输入有效的数字");
+                return;
+            }
+            
+            if (playerCount < 6 || playerCount > 15) {
+                showError("玩家数量必须在6-15之间");
+                return;
+            }
+            
+            // 禁用按钮防止重复点击
+            assignBtn.disabled = true;
+            assignBtn.textContent = "分配中...";
+            
+            // 模拟处理时间，提升用户体验
+            setTimeout(() => {
+                // 获取角色配置
+                const config = roleConfigs[playerCount];
+                if (!config) {
+                    showError("不支持的玩家数量");
+                    resetButton();
+                    return;
+                }
+                
+                // 生成角色数组
+                let roles = [];
+                
+                // 添加狼人
+                for (let i = 0; i < config.werewolf; i++) {
+                    roles.push('werewolf');
+                }
+                
+                // 添加村民
+                for (let i = 0; i < config.villager; i++) {
+                    roles.push('villager');
+                }
+                
+                // 添加特殊角色
+                for (let i = 0; i < config.seer; i++) {
+                    roles.push('seer');
+                }
+                
+                for (let i = 0; i < config.witch; i++) {
+                    roles.push('witch');
+                }
+                
+                for (let i = 0; i < config.hunter; i++) {
+                    roles.push('hunter');
+                }
+                
+                for (let i = 0; i < config.guard; i++) {
+                    roles.push('guard');
+                }
+                
+                // 随机打乱角色顺序
+                shuffleArray(roles);
+                
+                // 显示结果
+                displayResults(roles);
+                
+                // 显示分享按钮
+                shareBtn.style.display = 'block';
+                
+                // 重置按钮
+                resetButton();
+            }, 500);
+        }
+
+        // 洗牌算法
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+        }
+
+        // 显示结果
+        function displayResults(roles) {
+            playersList.innerHTML = '';
+            
+            roles.forEach((role, index) => {
+                const playerDiv = document.createElement('div');
+                playerDiv.className = `player ${roleInfo[role].class}`;
+                playerDiv.innerHTML = `
+                    <div class="player-id">${index + 1}</div>
+                    <div>${roleInfo[role].name}</div>
+                `;
+                playersList.appendChild(playerDiv);
+            });
+            
+            resultDiv.classList.add('show');
+        }
+
+        // 显示错误信息
+        function showError(message) {
+            errorDiv.textContent = message;
+            errorDiv.style.display = 'block';
+            resetButton();
+        }
+
+        // 重置按钮状态
+        function resetButton() {
+            assignBtn.disabled = false;
+            assignBtn.textContent = "分配身份";
+        }
+
+        // 分享功能
+        function shareApp() {
+            if (navigator.share) {
+                navigator.share({
+                    title: '狼人杀身份分配器',
+                    text: '推荐一个非常好用的狼人杀身份分配工具！',
+                    url: window.location.href
+                }).catch(() => {
+                    copyToClipboard(window.location.href);
+                });
+            } else {
+                copyToClipboard(window.location.href);
+            }
+        }
+
+        // 复制到剪贴板
+        function copyToClipboard(text) {
+            const textArea = document.createElement('textarea');
+            textArea.value = text;
+            document.body.appendChild(textArea);
+            textArea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textArea);
+            
+            // 显示提示
+            const originalText = shareBtn.textContent;
+            shareBtn.textContent = '链接已复制！';
+            setTimeout(() => {
+                shareBtn.textContent = originalText;
+            }, 2000);
+        }
+
+        // 事件监听
+        assignBtn.addEventListener('click', assignRoles);
+        shareBtn.addEventListener('click', shareApp);
+
+        // 回车键触发
+        playerCountInput.addEventListener('keyup', function(event) {
+            if (event.key === 'Enter') {
+                assignRoles();
+            }
+        });
+
+        // 页面加载完成后聚焦到输入框
+        window.addEventListener('load', () => {
+            playerCountInput.focus();
+        });
+    </script>
+</body>
+</html>
